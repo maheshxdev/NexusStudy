@@ -1,0 +1,34 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# SQLite database
+db.sqlite3
+*.sqlite3
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# Django stuff
+media/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# Python build files
+build/
+dist/
+*.egg-info/

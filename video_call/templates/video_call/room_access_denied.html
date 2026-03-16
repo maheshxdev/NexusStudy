@@ -1,0 +1,42 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Access Denied - Nexus Study{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto text-center">
+            <div class="card border-0 shadow-sm p-5">
+                <h1 class="display-4 text-primary">
+                    {% if access_denied_reason == 'too_early' %}
+                        <i class="bi bi-clock-history"></i>
+                    {% else %}
+                        <i class="bi bi-slash-circle"></i>
+                    {% endif %}
+                </h1>
+
+                {% if access_denied_reason == 'too_early' %}
+                    <h2 class="card-title mt-3">This Session Has Not Started Yet</h2>
+                    <p class="lead text-muted">The study session for '{{ room.name }}' is scheduled to begin at:</p>
+                    <h3 class="my-4">{{ room.start_time|date:"F j, Y, P" }}</h3>
+                    <p>Please come back then!</p>
+                {% elif access_denied_reason == 'session_over' %}
+                    <h2 class="card-title mt-3">This Session Has Ended</h2>
+                    <p class="lead text-muted">The study session for '{{ room.name }}' has already concluded.</p>
+                    <p>Please check the rooms list for other upcoming sessions.</p>
+                {% elif access_denied_reason == 'no_session' %}
+                    <h2 class="card-title mt-3">No Upcoming Sessions</h2>
+                    <p class="lead text-muted">There are no upcoming study sessions scheduled for the '{{ room.name }}' room.</p>
+                {% else %}
+                    <h2 class="card-title mt-3">Access Denied</h2>
+                    <p class="lead text-muted">You do not have permission to access this room at this time.</p>
+                {% endif %}
+
+                <div class="mt-4">
+                    <a href="{% url 'rooms' %}" class="btn btn-primary">Back to Rooms</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

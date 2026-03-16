@@ -1,0 +1,22 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Edit Profile - Nexus Study{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card bg-dark">
+            <div class="card-header">
+                <h3 class="card-title">Edit Your Profile</h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

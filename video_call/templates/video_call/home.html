@@ -1,0 +1,110 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Home - Nexus Study{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-section {
+        background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop');
+        background-size: cover;
+        background-position: center;
+    }
+    .feature-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.25);
+    }
+    .feature-icon {
+        font-size: 3rem;
+        color: #0d6efd;
+    }
+    .step-icon {
+        width: 70px;
+        height: 70px;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #0d6efd;
+        font-size: 2rem;
+        font-weight: bold;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section text-white">
+    <div class="container col-xxl-8 px-4 py-5 text-center">
+        <h1 class="display-3 fw-bold">Elevate Your Learning</h1>
+        <h1 class="display-5 fw-bold text-info mb-4">Connect, Collaborate, Conquer.</h1>
+        <div class="col-lg-8 mx-auto">
+            <p class="lead mb-4">Nexus Study is a premier online platform designed for students who believe in the power of collaboration. Move beyond simple video calls and step into a feature-rich environment built for academic success.</p>
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'rooms' %}" class="btn btn-primary btn-lg px-4 gap-3">Enter Study Hub</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 gap-3">Join for Free</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container px-4 py-5">
+    <h2 class="pb-2 border-bottom text-center">A Fully-Featured Study Platform</h2>
+    <div class="row g-4 py-5 row-cols-1 row-cols-md-3">
+        <div class="col">
+            <div class="card feature-card h-100 rounded-4 p-3">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3"><i class="bi bi-camera-video"></i></div>
+                    <h4 class="fw-semibold mb-3">Multi-Peer Video Calls</h4>
+                    <p class="text-white-50">High-quality, low-latency video and audio for crystal clear communication.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card feature-card h-100 rounded-4 p-3">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3"><i class="bi bi-chat-dots"></i></div>
+                    <h4 class="fw-semibold mb-3">Real-Time Chat</h4>
+                    <p class="text-white-50">Share notes, quick questions, and important links without leaving the session.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="card feature-card h-100 rounded-4 p-3">
+                <div class="card-body text-center">
+                    <div class="feature-icon mb-3"><i class="bi bi-display"></i></div>
+                    <h4 class="fw-semibold mb-3">Screen Sharing</h4>
+                    <p class="text-white-50">Present your work, review documents, or solve problems together as a group.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-dark">
+    <div class="container px-4 py-5">
+        <h2 class="pb-2 border-bottom text-center">Simple Steps to Get Started</h2>
+        <div class="row g-4 py-5">
+            <div class="col-md-4 text-center">
+                <div class="step-icon rounded-circle d-inline-flex align-items-center justify-content-center mb-3">1</div>
+                <h4 class="fw-semibold my-3">Register & Login</h4>
+                <p class="text-white-50">Quickly create your free account to get started and set up your personal profile.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-icon rounded-circle d-inline-flex align-items-center justify-content-center mb-3">2</div>
+                <h4 class="fw-semibold my-3">Find or Create a Room</h4>
+                <p class="text-white-50">Browse the list of public study rooms or create your own private, password-protected space.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="step-icon rounded-circle d-inline-flex align-items-center justify-content-center mb-3">3</div>
+                <h4 class="fw-semibold my-3">Start Collaborating</h4>
+                <p class="text-white-50">Join the video call, chat in real-time, and share your screen to start learning together.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

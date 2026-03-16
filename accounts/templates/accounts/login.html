@@ -1,0 +1,103 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Login - Nexus Study{% endblock %}
+
+{% block content %}
+<style>
+    /* Custom styles for the powerful auth UI */
+    .auth-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+    }
+    .auth-card {
+        background-color: #212529;
+        border: 1px solid #444;
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.3);
+    }
+    .auth-brand-side {
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .input-group-text {
+        background-color: #343a40;
+        border: 1px solid #444;
+        color: #ccc;
+    }
+    .form-control {
+        background-color: #2a2e33;
+        border: 1px solid #444;
+        color: #fff;
+    }
+    .form-control:focus {
+        background-color: #2a2e33;
+        border-color: #0d6efd;
+        box-shadow: none;
+        color: #fff;
+    }
+</style>
+
+<div class="auth-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card auth-card rounded-4">
+                    <div class="row g-0">
+                        <div class="col-md-6 auth-brand-side d-none d-md-flex">
+                            <div class="text-center">
+                                <h2 class="display-5">📚</h2>
+                                <h1 class="h2 fw-bold">Nexus Study</h1>
+                                <p class="text-muted">Unlock your potential through collaborative learning. Welcome back!</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card-body p-5">
+                                <h3 class="card-title text-center mb-4">Login to Your Account</h3>
+                                <form method="post" novalidate>
+                                    {% csrf_token %}
+                                    
+                                    {% if form.non_field_errors %}
+                                        <div class="alert alert-danger p-2 small">
+                                            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="mb-3">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                                            <input type="text" name="username" class="form-control" placeholder="Username" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-4">
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                                            <input type="password" name="password" class="form-control" placeholder="Password" required>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-primary">Log In</button>
+                                    </div>
+
+                                    <hr class="my-4">
+                                    <p class="text-center text-muted small">OR CONTINUE WITH</p>
+                                    <div class="d-grid gap-2">
+                                        <button type="button" class="btn btn-danger"><i class="bi bi-google me-2"></i> Google</button>
+                                        <button type="button" class="btn btn-dark"><i class="bi bi-github me-2"></i> GitHub</button>
+                                    </div>
+                                    <p class="text-center small mt-3">
+                                        Don't have an account? <a href="{% url 'register' %}">Register now</a>
+                                    </p>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

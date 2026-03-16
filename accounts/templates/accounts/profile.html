@@ -1,0 +1,43 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - Nexus Study{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8 mx-auto">
+    <div class="card bg-dark text-white border-0 shadow">
+      <div class="card-header bg-primary d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">User Profile</h3>
+        {% if user.is_authenticated and user.username == profile_user.username %}
+          <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-light">
+            <i class="bi bi-pencil-square"></i> Edit
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="card-body">
+        <h4 class="card-title text-primary">
+          {{ profile_user.display_name|default:profile_user.username }}
+        </h4>
+        <h6 class="card-subtitle mb-2 text-secondary">@{{ profile_user.username }}</h6>
+
+        <hr class="border-light">
+
+        <p class="card-text">
+          <strong>Bio:</strong><br>
+          {{ profile_user.bio|default:"This user has not written a bio yet." }}
+        </p>
+
+        <p class="card-text">
+          <strong>Email:</strong><br>
+          {{ profile_user.email|default:"No email provided." }}
+        </p>
+
+        <p class="card-text text-muted small">
+          <i class="bi bi-calendar-event"></i> Joined: {{ profile_user.date_joined|date:"F j, Y" }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

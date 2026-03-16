@@ -1,0 +1,251 @@
+{% extends 'video_call/base.html' %}
+{% block title %}{{ room_name }} - Nexus Study{% endblock %}
+{% block content %}
+{% if is_authorized %}
+    <input type="hidden" id="roomName" value="{{ room_name|slugify }}">
+    <input type="hidden" id="myUsername" value="{{ user.username }}">
+    <div class="row">
+        <div class="col-md-9">
+            <div id="video-container" class="card bg-dark" style="height: 80vh;">
+                <div id="join-call-prompt" class="d-flex align-items-center justify-content-center h-100">
+                    <div class="text-center">
+                        <h2>You are in the '{{ room_name }}' study room.</h2>
+                        <p class="lead text-muted">Click to join the video call.</p>
+                        <button id="join-video-call-btn" class="btn btn-lg btn-success">Join Video Call</button>
+                    </div>
+                </div>
+                <div id="video-call-div" class="hidden">
+                    <div id="video-grid">
+                        <div class="video-wrapper">
+                            <video id="localVideo" autoplay playsinline muted></video>
+                            <div class="participant-name">You ({{ user.username }})</div>
+                        </div>
+                    </div>
+                    <div id="controls-bar">
+                        <button id="muteBtn" class="btn btn-secondary control-btn"><i class="bi bi-mic-fill"></i></button>
+                        <button id="videoBtn" class="btn btn-secondary control-btn"><i class="bi bi-camera-video-fill"></i></button>
+                        <button id="leave-btn" class="btn btn-danger control-btn"><i class="bi bi-telephone-x-fill"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark d-flex flex-column" style="height: 80vh;">
+                <div class="card-header"><i class="bi bi-chat-dots-fill me-2"></i>Room Chat</div>
+                <div id="chat-messages" class="card-body" style="overflow-y: auto;">
+                    <p class="text-muted small">Welcome!</p>
+                </div>
+                <div class="card-footer">
+                    <div class="input-group">
+                        <input type="text" id="chat-input" class="form-control" placeholder="Type a message...">
+                        <button id="chat-send-btn" class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+ <div class="row">
+        <div class="col-md-6 mx-auto">
+            <div class="card bg-dark text-center">
+                <div class="card-header"><h3 class="card-title"><i class="bi bi-lock-fill text-warning me-2"></i>Private Room</h3></div>
+                <div class="card-body">
+                    <p>The room '{{ room_name }}' is private. Please enter the password to join.</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3"><input type="password" name="password" class="form-control" placeholder="Password" required></div>
+                        {% if error %}<p class="text-danger">{{ error }}</p>{% endif %}
+                        <button type="submit" class="btn btn-primary w-100">Enter Room</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+<style>
+    .hidden { display: none !important; }
+    #video-grid { height: calc(100% - 80px); width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; padding: 1rem; }
+    .video-wrapper { background-color: black; border-radius: 0.5rem; overflow: hidden; position: relative; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .participant-name { position: absolute; bottom: 10px; left: 10px; background-color: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 5px; font-size: 0.9rem; }
+    #controls-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; background-color: rgba(42, 42, 42, 0.8); display: flex; justify-content: center; align-items: center; gap: 1rem; }
+    .control-btn { font-size: 1.5rem; width: 60px; height: 60px; border-radius: 50%; }
+</style>
+
+<script>
+    {% if is_authorized %}
+    const joinVideoCallBtn = document.getElementById('join-video-call-btn');
+    const roomName = document.getElementById('roomName').value;
+    const myUsername = document.getElementById('myUsername').value;
+
+    let localStream, videoSocket, chatSocket, myPeerId;
+    let peerConnections = {};
+    let peerUsernames = {};
+
+    joinVideoCallBtn.onclick = () => {
+        document.getElementById('join-call-prompt').classList.add('hidden');
+        document.getElementById('video-call-div').classList.remove('hidden');
+        joinRoom();
+    };
+
+    async function joinRoom() {
+        // --- Start Video Call ---
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+            document.getElementById('localVideo').srcObject = localStream;
+            setupMediaControls();
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            videoSocket = new WebSocket(`${wsProtocol}//${window.location.host}/ws/video-call/${roomName}/`);
+            videoSocket.onmessage = (event) => { handleSignalingData(JSON.parse(event.data)); };
+        } catch (e) { console.error("Error joining video call:", e); }
+        
+        // --- Start Chat ---
+        setupChat();
+    }
+    
+    // Replace your old setupChat function with this one
+
+function setupChat() {
+    const chatInput = document.getElementById('chat-input');
+    const chatSendBtn = document.getElementById('chat-send-btn');
+    const chatMessages = document.getElementById('chat-messages');
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    
+    chatSocket = new WebSocket(`${wsProtocol}//${window.location.host}/ws/chat/${roomName}/`);
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'mb-2';
+
+        // --- THESE ARE THE CHANGED LINES ---
+        if (data.username === myUsername) {
+            // Your messages (sent)
+            messageDiv.classList.add('text-end');
+            messageDiv.innerHTML = `<div class="bg-primary text-white p-2 rounded d-inline-block mt-1" style="max-width: 80%; text-align: start;">${data.message}</div>`;
+        } else {
+            // Others' messages (received)
+            messageDiv.classList.add('text-start');
+            messageDiv.innerHTML = `<span class="badge bg-dark text-white-50">${data.username}</span><div class="bg-secondary text-white p-2 rounded d-inline-block mt-1" style="max-width: 80%; text-align: start;">${data.message}</div>`;
+        }
+        // --- END OF CHANGES ---
+
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    };
+
+    chatSendBtn.onclick = function(e) {
+        const message = chatInput.value;
+        if (message.trim() !== '') {
+            chatSocket.send(JSON.stringify({'message': message}));
+            chatInput.value = '';
+        }
+    };
+
+    chatInput.addEventListener('keyup', function(e) { 
+        if (e.key === 'Enter') {
+            chatSendBtn.click();
+        }
+    });
+}
+
+    // --- WEBRTC SIGNALING LOGIC (Final Working Version) ---
+    function handleSignalingData(data) {
+        switch (data.type) {
+            case 'connection_established': myPeerId = data.peer_id; break;
+            case 'existing_peers':
+                for (const peer of data.peers) {
+                    peerUsernames[peer.peer_id] = peer.username; // Make sure to get username
+                    createPeerConnection(peer.peer_id, true);
+                }
+                break;
+            case 'new_peer':
+                peerUsernames[data.peer_id] = data.username;
+                createPeerConnection(data.peer_id, false);
+                break;
+            case 'peer_left': handlePeerLeft(data.peer_id); break;
+            case 'offer':
+                peerUsernames[data.sender_id] = data.sender_username;
+                handleOffer(data.offer, data.sender_id);
+                break;
+            case 'answer':
+                peerUsernames[data.sender_id] = data.sender_username;
+                handleAnswer(data.answer, data.sender_id);
+                break;
+            case 'candidate': handleCandidate(data.candidate, data.sender_id); break;
+        }
+    }
+
+    async function createPeerConnection(peerId, isInitiator) {
+        if (peerId === myPeerId || peerId in peerConnections) return;
+        const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject'}, {urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject'}] });
+        peerConnections[peerId] = pc;
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+        pc.onicecandidate = e => { if (e.candidate) { sendMessage({ type: 'candidate', candidate: e.candidate, peer_id: peerId }); } };
+        pc.ontrack = e => addRemoteVideoElement(peerId, e.streams[0]);
+        if (isInitiator) {
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            sendMessage({ type: 'offer', offer: pc.localDescription, peer_id: peerId });
+        }
+    }
+
+    async function handleOffer(offer, peerId) {
+        if (!peerConnections[peerId]) { await createPeerConnection(peerId, false); }
+        const pc = peerConnections[peerId];
+        await pc.setRemoteDescription(new RTCSessionDescription(offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        sendMessage({ type: 'answer', answer: pc.localDescription, peer_id: peerId });
+    }
+
+    async function handleAnswer(answer, peerId) {
+        if (peerConnections[peerId]) { await peerConnections[peerId].setRemoteDescription(new RTCSessionDescription(answer)); }
+    }
+
+    async function handleCandidate(candidate, peerId) {
+        if (peerConnections[peerId]) { await peerConnections[peerId].addIceCandidate(new RTCIceCandidate(candidate)); }
+    }
+    
+    function handlePeerLeft(peerId) {
+        if (peerConnections[peerId]) { peerConnections[peerId].close(); delete peerConnections[peerId]; }
+        delete peerUsernames[peerId];
+        const videoElement = document.getElementById(`video-${peerId}`);
+        if (videoElement) { videoElement.parentElement.remove(); }
+    }
+
+    function addRemoteVideoElement(peerId, stream) {
+        if (document.getElementById(`video-${peerId}`)) return;
+        const videoWrapper = document.createElement('div');
+        videoWrapper.className = 'video-wrapper';
+        const remoteVideo = document.createElement('video');
+        remoteVideo.id = `video-${peerId}`;
+        remoteVideo.srcObject = stream;
+        remoteVideo.autoplay = true;
+        remoteVideo.playsInline = true;
+        const nameTag = document.createElement('div');
+        nameTag.className = 'participant-name';
+        nameTag.innerText = peerUsernames[peerId] || 'Peer';
+        videoWrapper.appendChild(remoteVideo);
+        videoWrapper.appendChild(nameTag);
+        document.getElementById('video-grid').appendChild(videoWrapper);
+    }
+    
+    function sendMessage(message) {
+        if (videoSocket && videoSocket.readyState === WebSocket.OPEN) {
+            videoSocket.send(JSON.stringify(message));
+        }
+    }
+    
+    function setupMediaControls() {
+        const muteBtn = document.getElementById("muteBtn");
+        const videoBtn = document.getElementById("videoBtn");
+        const leaveBtn = document.getElementById('leave-btn');
+        muteBtn.onclick = () => { localStream.getAudioTracks().forEach(track => { track.enabled = !track.enabled; muteBtn.innerHTML = track.enabled ? '<i class="bi bi-mic-fill"></i>' : '<i class="bi bi-mic-mute-fill"></i>'; }); };
+        videoBtn.onclick = () => { localStream.getVideoTracks().forEach(track => { track.enabled = !track.enabled; videoBtn.innerHTML = track.enabled ? '<i class="bi bi-camera-video-fill"></i>' : '<i class="bi bi-camera-video-off-fill"></i>'; }); };
+        leaveBtn.onclick = () => { window.location.href = "{% url 'rooms' %}"; };
+    }
+    {% endif %}
+</script>
+{% endblock %}

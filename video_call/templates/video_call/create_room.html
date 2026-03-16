@@ -1,0 +1,98 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Create a New Study Room - Nexus Study{% endblock %}
+
+{% block content %}
+<style>
+    /* Styles for floating labels on a dark theme */
+    .form-floating>.form-control {
+        background-color: #2a2e33;
+        border: 1px solid #444;
+        color: #fff;
+    }
+    .form-floating>.form-control:focus {
+        background-color: #2a2e33;
+        border-color: #0d6efd;
+        box-shadow: none;
+        color: #fff;
+    }
+    .form-floating>.form-control, .form-floating>.form-select {
+        height: calc(3.5rem + 2px);
+        line-height: 1.25;
+    }
+    .form-floating>label {
+        padding: 1rem .75rem;
+        color: #888;
+    }
+    .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 col-md-10 mx-auto">
+            <div class="card bg-dark rounded-4">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h1 class="h2 fw-bold">Create a New Study Room</h1>
+                        <p class="text-white-50">Fill out the details below to schedule your session.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="form-floating mb-3">
+                            {{ form.name }}
+                            <label for="{{ form.name.id_for_label }}">Room Name</label>
+                            {% for error in form.name.errors %}<div class="text-danger small ps-2">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.start_time }}
+                                    <label for="{{ form.start_time.id_for_label }}">Start Time</label>
+                                    {% for error in form.start_time.errors %}<div class="text-danger small ps-2">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.end_time }}
+                                    <label for="{{ form.end_time.id_for_label }}">End Time</label>
+                                    {% for error in form.end_time.errors %}<div class="text-danger small ps-2">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            {{ form.description }}
+                            <label for="{{ form.description.id_for_label }}">Description (Optional)</label>
+                            {% for error in form.description.errors %}<div class="text-danger small ps-2">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="form-check form-switch mb-3">
+                            {{ form.is_private }}
+                            <label class="form-check-label" for="{{ form.is_private.id_for_label }}">Make this room private (requires password)</label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ form.password }}
+                            <label for="{{ form.password.id_for_label }}">Password</label>
+                            {% if form.password.help_text %}<small class="form-text text-muted ps-2">{{ form.password.help_text|safe }}</small>{% endif %}
+                            {% for error in form.password.errors %}<div class="text-danger small ps-2">{{ error }}</div>{% endfor %}
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">Create Room</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}Study Rooms - Nexus Study{% endblock %}
+
+{% block content %}
+<style>
+    .room-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    .room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.15);
+    }
+    .card-footer {
+        background-color: rgba(0,0,0,0.2);
+    }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="display-5 fw-bold">Study Rooms</h1>
+            <p class="lead text-white-50">Find an active session or create a new one.</p>
+        </div>
+        <div>
+            <a href="{% url 'create-room' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle-fill me-2"></i>Create New Room
+            </a>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <form method="get" action="{% url 'rooms' %}" class="d-flex">
+            <input class="form-control me-2" type="search" placeholder="Search for a room by name..." name="q" value="{{ request.GET.q }}">
+            <button class="btn btn-outline-light" type="submit">Search</button>
+        </form>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for room in rooms %}
+            <div class="col">
+                <div class="card room-card h-100 rounded-4" >
+                    <div class="card-body d-flex flex-column" style="font-size:23px">
+                        <h5 class="card-title text-primary">{{ room.name }}</h5>
+                        <p class="card-text text-white-50 flex-grow-1">{{ room.description|default:"No description."|truncatewords:15 }}</p>
+                        
+                        <div>
+                            <small class="text-muted d-block"><i class="bi bi-person-fill me-1"></i> Organized by: {{ room.organizer.username }}</small>
+                            <small class="text-muted d-block"><i class="bi bi-clock-fill me-1"></i> Starts: {{ room.start_time|date:"F j, P" }}</small>
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if room.end_time < now %}
+                                <span class="badge bg-secondary">Completed</span>
+                            {% elif room.start_time > now %}
+                                <span class="badge bg-info">Upcoming</span>
+                            {% else %}
+                                <span class="badge bg-success">Live</span>
+                            {% endif %}
+                        </div>
+                        
+                        <a href="{% url 'room' room.slug %}" class="btn btn-outline-primary {% if room.end_time < now %}disabled{% endif %}">
+                            Enter Room
+                            {% if room.is_private %}
+                                <i class="bi bi-lock-fill ms-1"></i>
+                            {% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-secondary text-center">
+                    No study rooms found that match your search.
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

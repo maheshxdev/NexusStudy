@@ -1,0 +1,85 @@
+{% extends 'video_call/base.html' %}
+
+{% block title %}About Us - Nexus Study{% endblock %}
+
+{% block content %}
+<style>
+    .feature-icon-box {
+        width: 60px;
+        height: 60px;
+        background-color: var(--bs-primary-bg-subtle);
+        color: var(--bs-primary-text-emphasis);
+        border: 1px solid var(--bs-primary-border-subtle);
+    }
+</style>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">About Nexus Study</h1>
+        <p class="lead text-muted col-lg-8 mx-auto">Our mission is to break down the barriers of distance learning by providing a seamless, engaging, and effective virtual environment for students everywhere.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start">
+                        <div class="feature-icon-box d-inline-flex align-items-center justify-content-center fs-2 rounded-3 me-3">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-semibold mb-1">Collaborative at Heart</h4>
+                            <p>We believe that studying together is better. Our platform is built from the ground up to support multi-peer video calls, real-time chat, and screen sharing.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start">
+                        <div class="feature-icon-box d-inline-flex align-items-center justify-content-center fs-2 rounded-3 me-3">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-semibold mb-1">Secure & Focused</h4>
+                            <p>With a full user authentication system and password-protected private rooms, you can create a safe and focused environment for your study groups.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start">
+                        <div class="feature-icon-box d-inline-flex align-items-center justify-content-center fs-2 rounded-3 me-3">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-semibold mb-1">Powered by Modern Tech</h4>
+                            <p>This platform uses the power of Django, Django Channels, and WebRTC to deliver a cutting-edge, real-time experience directly in your browser.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-start">
+                        <div class="feature-icon-box d-inline-flex align-items-center justify-content-center fs-2 rounded-3 me-3">
+                            <i class="bi bi-person-badge"></i>
+                        </div>
+                        <div>
+                            <h4 class="fw-semibold mb-1">Built for Students</h4>
+                            <p>From custom user profiles to client-side recording, every feature is designed with the needs of modern students in mind.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
